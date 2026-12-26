@@ -2,9 +2,9 @@
   Dave Skura
 """
 from schemawizard_package.schemawizard import schemawiz
-from postgresdave_package.postgresdave import db 
+from postgresdave_package.postgresdave import postgres_db
 
-mydb = db()
+mydb = postgres_db()
 mydb.connect()
 print(mydb.dbstr())
 

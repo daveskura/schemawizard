@@ -1,6 +1,20 @@
+# saved connections, logins and local databases
+.schemawiz_config*
+.pwd
+.env
+.env.*
+!.env.example
+.querylog
+local_sqlite_db
+*.db
 
-src/schemawizard_package/canweather.station_events.tsv
-src/schemawizard_package/z.canweather.station_events.ddl
-src/schemawizard_package/folder_details.tsv
-src/schemawizard_package/local_sqlite_db
-src/schemawizard_package/octqueries.csv
+# data that must not be published
+servers.csv
+canweather.station_events.tsv
+z.canweather.station_events.ddl
+folder_details.tsv
+octqueries.csv
+
+__pycache__/
+*.py[cod]
+dist/

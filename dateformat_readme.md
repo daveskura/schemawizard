@@ -1,72 +1,31 @@
-https://www.postgresqltutorial.com/postgresql-string-functions/postgresql-to_char/
+# Date formats
 
-The format for the result string.
+schemawizard looks for these pieces in a date or timestamp format. Use them with `add_date_format()` and `add_timestamp_format()`.
 
-The following table illustrates the valid numeric format strings:
+| Meaning | Postgres | MySQL and BigQuery table designs |
+| --- | --- | --- |
+| Year, 4 digits | `YYYY` | `%Y` |
+| Year, 2 digits | `YY` | `%y` |
+| Month number | `MM` | `%m` or `%c` |
+| Month name, such as January | `Month` | `%M` |
+| Short month name, such as Jan | `Mon` | `%b` |
+| Day of the month | `DD` | `%d` or `%e` |
+| Hour, 0 to 23 | `HH24` | `%H` or `%k` |
+| Hour, 1 to 12 | `HH12` or `HH` | `%h`, `%I` or `%l` |
+| Minute | `MI` | `%i` |
+| Second | `SS` | `%s` or `%S` |
+| Fraction of a second | `MS` or `US` | `%f` |
+| AM or PM | `AM` or `PM` | `%p` |
+| Whole time, 24 hour | | `%T` |
+| Time zone, such as -04:00 | `TZH:TZM` | |
+| Fixed text | `"T"` | the text itself |
 
-Format	Description
-9	Numeric value with the specified number of digits
-0	Numeric value with leading zeros
-. (period)	decimal point
-D	decimal point that uses locale
-, (comma)	group (thousand) separator
-FM	Fill mode, which suppresses padding blanks and leading zeroes.
-PR	Negative value in angle brackets.
-S	Sign anchored to a number that uses locale
-L	Currency symbol that uses locale
-G	Group separator that uses locale
-MI	Minus sign in the specified position for numbers that are less than 0.
-PL	Plus sign in the specified position for numbers that are greater than 0.
-SG	Plus / minus sign in the specified position
-RN	Roman numeral that ranges from 1 to 3999
-TH or th	Upper case or lower case ordinal number suffix
-The following table shows the valid timestamp format strings:
+Examples:
 
-Pattern	Description
-Y,YYY	year in 4 digits with comma
-YYYY	year in 4 digits
-YYY	last 3 digits of year
-YY	last 2 digits of year
-Y	The last digit of year
-IYYY	ISO 8601 week-numbering year (4 or more digits)
-IYY	Last 3 digits of ISO 8601 week-numbering year
-IY	Last 2 digits of ISO 8601 week-numbering year
-I	Last digit of ISO 8601 week-numbering year
-BC, bc, AD or ad	Era indicator without periods
-B.C., b.c., A.D. ora.d.	Era indicator with periods
-MONTH	English month name in uppercase
-Month	Full capitalized English month name
-month	Full lowercase English month name
-MON	Abbreviated uppercase month name e.g., JAN, FEB, etc.
-Mon	Abbreviated capitalized month name e.g, Jan, Feb,  etc.
-mon	Abbreviated lowercase month name e.g., jan, feb, etc.
-MM	month number from 01 to 12
-DAY	Full uppercase day name
-Day	Full capitalized day name
-day	Full lowercase day name
-DY	Abbreviated uppercase day name
-Dy	Abbreviated capitalized day name
-dy	Abbreviated lowercase day name
-DDD	Day of year (001-366)
-IDDD	Day of ISO 8601 week-numbering year (001-371; day 1 of the year is Monday of the first ISO week)
-DD	Day of month (01-31)
-D	Day of the week, Sunday (1) to Saturday (7)
-ID	ISO 8601 day of the week, Monday (1) to Sunday (7)
-W	Week of month (1-5) (the first week starts on the first day of the month)
-WW	Week number of year (1-53) (the first week starts on the first day of the year)
-IW	Week number of ISO 8601 week-numbering year (01-53; the first Thursday of the year is in week 1)
-CC	Century e.g, 21, 22, etc.
-J	Julian Day (integer days since November 24, 4714 BC at midnight UTC)
-RM	Month in upper case Roman numerals (I-XII; >
-rm	Month in lowercase Roman numerals (i-xii; >
-HH	Hour of day (0-12)
-HH12	Hour of day (0-12)
-HH24	Hour of day (0-23)
-MI	Minute (0-59)
-SS	Second (0-59)
-MS	Millisecond (000-999)
-US	Microsecond (000000-999999)
-SSSS	Seconds past midnight (0-86399)
-AM, am, PM or pm	Meridiem indicator (without periods)
-A.M., a.m., P.M. or p.m.	Meridiem indicator (with periods)
-Return value
+| Value | Postgres | MySQL |
+| --- | --- | --- |
+| 2018/10/15 | `YYYY/MM/DD` | `%Y/%m/%d` |
+| Jan 31/23 | `Mon dd/YY` | `%b %d/%y` |
+| 2023-02-23 13:30:00 | `YYYY-MM-DD HH24:MI:SS` | `%Y-%m-%d %H:%i:%s` |
+
+The full lists are in the [Postgres](https://www.postgresql.org/docs/current/functions-formatting.html) and [MySQL](https://dev.mysql.com/doc/refman/8.4/en/date-and-time-functions.html#function_date-format) manuals.

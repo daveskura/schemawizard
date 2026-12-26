@@ -1,10 +1,10 @@
 """
   Dave Skura
 """
-from postgresdave_package.postgresdave import db 
+from postgresdave_package.postgresdave import postgres_db
 from schemawizard_package.schemawizard import schemawiz
 
-mydb = db()
+mydb = postgres_db()
 csvfilename = 'sample.csv'
 tblname = 'sample_csv'
 
