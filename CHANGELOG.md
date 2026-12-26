@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.2
+
+- Loading a file into Postgres no longer fails when it has a blank date and letters this computer's own encoding doesn't have, such as Chinese.
+- Needs postgresdave 2.1.0 and sqlitedave 2.2.0 or later. Earlier versions of those packages included logins or data files.
+
 ## 2.6.1
 
 - Replaced a sample number in the tests. The package itself works the same.

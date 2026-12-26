@@ -9,7 +9,6 @@ import locale
 import os
 import re
 import sys
-import tempfile
 from sqlitedave_package.sqlitedave import sqlite_db
 from postgresdave_package.postgresdave import postgres_db
 from mysqldave_package.mysqldave import mysql_db
@@ -328,7 +327,7 @@ class dbthinger:
 
 class schemawiz:
 	def __init__(self,csvfilename=''):
-		self.version = '2.6.1'
+		self.version = '2.6.2'
 		self.dbthings = dbthinger()
 		self.force_delimiter = ''
 		self.lastcall_tablename = ''
@@ -348,7 +347,6 @@ class schemawiz:
 		self.sqlite_datatypes = []
 		self.column_sample = []
 		self.column_dateformats = []
-		self.column_has_blanks = []
 		self.analyzed = False
 		self.analyzed_as = None
 		self.IsaDateField = False
@@ -447,44 +445,10 @@ class schemawiz:
 		print(ddl)
 		db.execute(ddl)
 
-		loadfilename = csvfilename
-		if thisDatabaseType == database_type.Postgres:
-			loadfilename = self.file_with_null_dates()
-		try:
-			db.load_csv_to_table(loadfilename,tablename,True,self.delimiter,self.insert_fields(thisDatabaseType))
-		finally:
-			if loadfilename != csvfilename:
-				os.remove(loadfilename)
-
+		db.load_csv_to_table(csvfilename,tablename,True,self.delimiter,self.insert_fields(thisDatabaseType))
 		rowcount = db.queryone('SELECT COUNT(*) FROM ' + tablename)
 		print('Created/Loaded table ' + tablename + ' with ' + str(rowcount) + ' rows.')
 		return tablename
-
-	def file_with_null_dates(self):
-		"""Return a copy of the csv file with NULL for blank dates, or the file itself when there are none.
-
-		Postgres reads a blank date as the year 1 BC, and rejects a blank timestamp.
-		"""
-		date_columns = [i for i in range(0,len(self.column_names)) if self.column_has_blanks[i] and self.column_datatypes[i] in ('date','timestamp')]
-		if not date_columns:
-			return self.csvfilename
-
-		handle, copyname = tempfile.mkstemp(suffix='.csv')
-		try:
-			# postgresdave reads files in this computer's own encoding
-			with open(handle,'w',newline='',encoding=locale.getpreferredencoding(False)) as f:
-				writer = csv.writer(f,delimiter=self.delimiter,lineterminator='\n')
-				for rownbr, row in enumerate(self.read_csv_rows()):
-					if rownbr > 0:
-						for i in date_columns:
-							if i < len(row) and row[i].strip() == '':
-								row[i] = 'NULL'
-					writer.writerow(row)
-		except Exception:
-			os.remove(copyname)
-			raise
-
-		return copyname
 
 	def justload_sqlite_from_csv(self,csvfilename,tablename,withtruncate=False):
 		return self.justload_from_csv(database_type.sqlite,csvfilename,tablename,withtruncate)
@@ -630,15 +594,12 @@ class schemawiz:
 	def get_column_types(self,thisdatabase_type):
 		# Keep each different value once.  Blank and null values fit any type.
 		found_values = [{} for name in self.column_names]
-		self.column_has_blanks = [False for name in self.column_names]
 		rows = self.read_csv_rows()
 		next(rows)
 		for row in rows:
 			for j in range(0,min(len(row),len(self.column_names))):
 				val = row[j].strip()
-				if val == '':
-					self.column_has_blanks[j] = True
-				elif val.lower() not in ('none','null'):
+				if val.lower() not in ('','none','null'):
 					found_values[j][val] = True
 
 		for k in range(0,len(self.column_names)):

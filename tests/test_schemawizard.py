@@ -29,6 +29,8 @@ class FakeServer:
 		self.description = [('x',)]
 		self.autocommit = True
 		self.in_transaction = False
+		self.closed = 0
+		self.info = mock.Mock(transaction_status=0)	# psycopg2: no transaction is open
 
 	def connect(self,**args):
 		self.connect_args = args
@@ -267,9 +269,19 @@ class SchemawizTest(unittest.TestCase):
 			f.write(garbledave().garbleit('default - me - pw - host - 5432 - mydb - public') + '\n')
 		f = self.write('d,col1\n2018-10-15,1\n,2\n')
 		self.assertEqual(schemawiz().createload_postgres_from_csv(f,'t'),'t')
-		sql = server.inserts()[0][0]
+		sql, params = server.inserts()[0]
 		self.assertIn('(d,col1)',sql)
-		self.assertIn("(to_date('2018-10-15','YYYY-MM-DD'),1),(NULL,2)",sql)
+		self.assertIn('(to_date(%s,%s),%s),(to_date(%s,%s),%s)',sql)
+		self.assertEqual(params,['2018-10-15','YYYY-MM-DD','1',None,'YYYY-MM-DD','2'])
+
+	def test_postgres_load_with_other_alphabets(self):
+		server = FakeServer([('name','text','QUOTE',1,None),('d','date','QUOTE',2,'date format in csv [YYYY-MM-DD]')])
+		self.use_server('psycopg2.connect',server)
+		with open('.schemawiz_config1','w') as f:
+			f.write(garbledave().garbleit('default - me - pw - host - 5432 - mydb - public') + '\n')
+		f = self.write('name,d\n\u5317\u4eac,2020-01-31\nx,\n')
+		self.assertEqual(schemawiz().createload_postgres_from_csv(f,'t'),'t')
+		self.assertEqual(server.inserts()[0][1],['\u5317\u4eac','2020-01-31','YYYY-MM-DD','x',None,'YYYY-MM-DD'])
 
 	def test_connection_saved_by_an_older_version(self):
 		server = FakeServer()
