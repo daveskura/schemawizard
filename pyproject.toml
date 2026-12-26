@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "schemawizard_package"
-version = "2.6.0"
+version = "2.6.1"
 dependencies = [
   'postgresdave_package >= 2.0.4',
   'mysqldave_package >= 2.2.3',

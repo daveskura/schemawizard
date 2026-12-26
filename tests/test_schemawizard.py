@@ -117,7 +117,7 @@ class SchemawizTest(unittest.TestCase):
 		self.assertIn('eg. 132.49 ',obj.guess_sqlite_ddl('t'))
 
 	def test_numbers_that_must_stay_text(self):
-		t = self.types('zip,big,zero,neg,under\n00123,***REMOVED***,0,-5,1_000\n')
+		t = self.types('zip,big,zero,neg,under\n00123,9999999999999999999999999999,0,-5,1_000\n')
 		self.assertEqual([v[0] for v in t.values()],['text','text','bigint','bigint','text'])
 
 	def test_date_format_fits_every_row(self):

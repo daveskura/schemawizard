@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.1
+
+- Replaced a sample number in the tests. The package itself works the same.
+
 ## 2.6.0
 
 ### Security

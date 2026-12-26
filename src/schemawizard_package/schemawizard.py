@@ -328,7 +328,7 @@ class dbthinger:
 
 class schemawiz:
 	def __init__(self,csvfilename=''):
-		self.version = '2.6.0'
+		self.version = '2.6.1'
 		self.dbthings = dbthinger()
 		self.force_delimiter = ''
 		self.lastcall_tablename = ''
