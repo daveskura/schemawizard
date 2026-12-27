@@ -141,6 +141,15 @@ class SchemawizTest(unittest.TestCase):
 		self.assertEqual(self.types('t,x\n2023-03-31T10:21:49Z,1\n')['t'][0],'timestamp')
 		self.assertEqual(self.types('t,x\n2023-02-23 13:30:00,1\n',database_type.MySQL)['t'],('timestamp','%Y-%m-%d %H:%i:%s'))
 
+	def test_day_and_month_order(self):
+		for db, month, day in ((database_type.Postgres,'MM/DD/YYYY','DD/MM/YYYY'),(database_type.MySQL,'%m/%d/%Y','%d/%m/%Y')):
+			either = self.types('d,t\n03/04/2024,03/04/2024 10:00:00\n',db)
+			self.assertEqual([v[1].split(' ')[0] for v in either.values()],[month,month])
+			clear = self.types('d,t\n03/04/2024,03/04/2024 10:00:00\n13/04/2024,05/04/2024 10:00:00\n',db)
+			self.assertEqual([v[1].split(' ')[0] for v in clear.values()],[day,day])
+			mixed = self.types('d,e\n13/04/2024,04/13/2024\n',db)
+			self.assertEqual([v[1] for v in mixed.values()],[day,month])
+
 	def test_added_formats(self):
 		obj = schemawiz(self.write('d,t\n31.12.2020,31.12.2020 23:59\n'))
 		for fmt in ('DD.MM.YYYY','%d.%m.%Y'):

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- MySQL dates and timestamps are read in the same order. Before, `03/04/2024` was March 4 in a date column and April 3 in a timestamp column.
+- `13/04/2024` is recognized as a date with the day first. When one column in a file can only be day first, the others are read that way too. If no column settles it, the month comes first.
+- Postgres recognizes timestamps such as `03/04/2024 10:00:00`.
+
 ## 2.6.2
 
 - Loading a file into Postgres no longer fails when it has a blank date and letters this computer's own encoding doesn't have, such as Chinese.

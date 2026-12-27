@@ -147,16 +147,20 @@ def date_format_regex(date_format):
 	except re.error:	# the same piece twice
 		return None
 
+def day_first_format(date_format):
+	"""Return a format that starts with the month, such as MM/DD/YYYY, with the day first instead."""
+	return date_format.replace('MM/DD/YYYY','DD/MM/YYYY').replace('%m/%d/%Y','%d/%m/%Y')
+
 class dbthinger:
 	def __init__(self,date_to_check=''):
 		self.sqlite_db = sqlite_db()
 		self.mysql_db = mysql_db()
 		self.postgres_db = postgres_db()
-		self.postgres_date_formats = ['YYYY/MM/DD','YYYY-MM-DD','YYYY-Mon-DD','MM/DD/YYYY','Mon-DD-YYYY','Mon-DD-YY','Month DD,YY','Month DD,YYYY','DD-Mon-YYYY','YY-Mon-DD','YYYYMMDD','YYMMDD','YYYY-DD-MM','Mon dd/YY']
-		self.postgres_timestamp_formats = ['YYYY-MM-DD HH24:MI:SS','YYYY/MM/DD HH24:MI:SS','YYYY-MM-DD HH24:MI:SS.US','YYYY-MM-DD HH24:MI:SSTZH:TZM','YYYY-MM-DD HH24:MI:SS.USTZH:TZM','YYYY-MM-DD"T"HH24:MI:SS','YYYY-MM-DD"T"HH24:MI:SSTZH:TZM','YYYY-MM-DD"T"HH24:MI:SS.USTZH:TZM']
+		self.postgres_date_formats = ['YYYY/MM/DD','YYYY-MM-DD','YYYY-Mon-DD','MM/DD/YYYY','Mon-DD-YYYY','Mon-DD-YY','Month DD,YY','Month DD,YYYY','DD-Mon-YYYY','YY-Mon-DD','YYYYMMDD','YYMMDD','YYYY-DD-MM','Mon dd/YY','DD/MM/YYYY']
+		self.postgres_timestamp_formats = ['YYYY-MM-DD HH24:MI:SS','YYYY/MM/DD HH24:MI:SS','YYYY-MM-DD HH24:MI:SS.US','YYYY-MM-DD HH24:MI:SSTZH:TZM','YYYY-MM-DD HH24:MI:SS.USTZH:TZM','YYYY-MM-DD"T"HH24:MI:SS','YYYY-MM-DD"T"HH24:MI:SSTZH:TZM','YYYY-MM-DD"T"HH24:MI:SS.USTZH:TZM','MM/DD/YYYY HH24:MI:SS','DD/MM/YYYY HH24:MI:SS']
 
-		self.mysql_date_formats = ['%b %d/%y','%m/%d/%Y','%Y/%m/%d','%Y-%m-%d','%d-%b-%Y','%Y%m%d']
-		self.mysql_timestamp_formats = ['%Y/%m/%d %H:%i:%s','%d/%m/%Y %T','%Y-%m-%d %H:%i:%s','%Y-%m-%d %H:%i:%s.%f','%Y-%m-%dT%H:%i:%s']
+		self.mysql_date_formats = ['%b %d/%y','%m/%d/%Y','%Y/%m/%d','%Y-%m-%d','%d-%b-%Y','%Y%m%d','%d/%m/%Y']
+		self.mysql_timestamp_formats = ['%Y/%m/%d %H:%i:%s','%m/%d/%Y %T','%Y-%m-%d %H:%i:%s','%Y-%m-%d %H:%i:%s.%f','%Y-%m-%dT%H:%i:%s','%d/%m/%Y %T']
 
 		self.format_regexes = {}
 		self.date_to_check = date_to_check
@@ -591,6 +595,15 @@ class schemawiz:
 
 		return ('numeric' if 'numeric' in numbertypes else 'bigint'), ''
 
+	def use_one_day_month_order(self,column_types,found_values):
+		"""Read 03/04/2024 with the day first when another column in the file can only be day first."""
+		if not any(dtformat.startswith(('DD/MM/YYYY','%d/%m/%Y')) for datatype, dtformat in column_types):
+			return
+		for k, (datatype, dtformat) in enumerate(column_types):
+			day_first = day_first_format(dtformat)
+			if day_first != dtformat and all(self.dbthings.fits_format(val,day_first) for val in found_values[k]):
+				column_types[k] = (datatype,day_first)
+
 	def get_column_types(self,thisdatabase_type):
 		# Keep each different value once.  Blank and null values fit any type.
 		found_values = [{} for name in self.column_names]
@@ -602,12 +615,18 @@ class schemawiz:
 				if val.lower() not in ('','none','null'):
 					found_values[j][val] = True
 
+		column_types = []
 		for k in range(0,len(self.column_names)):
 			values = list(found_values[k])
 			if len(values) == 0 or self.column_names[k].lower().endswith('_text'):
-				datatype, dtformat = 'text', ''
+				column_types.append(('text',''))
 			else:
-				datatype, dtformat = self.get_column_type(values,thisdatabase_type)
+				column_types.append(self.get_column_type(values,thisdatabase_type))
+		self.use_one_day_month_order(column_types,found_values)
+
+		for k in range(0,len(self.column_names)):
+			values = list(found_values[k])
+			datatype, dtformat = column_types[k]
 
 			self.column_sample.append(values[0] if values else '')
 			self.column_dateformats.append(dtformat)
